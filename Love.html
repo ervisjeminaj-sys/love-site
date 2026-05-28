@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>For You ❤️</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#ff758c,#ff7eb3);
+  min-height:100vh;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  text-align:center;
+  padding:20px;
+  position:relative;
+}
+
+/* FLOATING HEARTS */
+
+.hearts{
+  position:fixed;
+  width:100%;
+  height:100%;
+  top:0;
+  left:0;
+  overflow:hidden;
+  z-index:0;
+  pointer-events:none;
+}
+
+.heart{
+  position:absolute;
+  bottom:-20px;
+  color:#fff;
+  animation:floatUp linear infinite;
+  opacity:0.8;
+}
+
+@keyframes floatUp{
+
+  0%{
+    transform:translateY(0) scale(1);
+    opacity:0;
+  }
+
+  10%{
+    opacity:1;
+  }
+
+  100%{
+    transform:translateY(-120vh) scale(1.5);
+    opacity:0;
+  }
+
+}
+
+/* CONTAINER */
+
+.container{
+  width:100%;
+  max-width:600px;
+  z-index:2;
+  animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+
+  from{
+    opacity:0;
+    transform:scale(0.9);
+  }
+
+  to{
+    opacity:1;
+    transform:scale(1);
+  }
+
+}
+
+h1{
+  font-size:clamp(30px,5vw,50px);
+  margin-bottom:30px;
+  text-shadow:0 0 15px rgba(255,255,255,0.5);
+}
+
+/* BUTTONS */
+
+button{
+  padding:15px 35px;
+  border:none;
+  border-radius:15px;
+  font-size:20px;
+  cursor:pointer;
+  transition:0.3s;
+  margin:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+button:hover{
+  transform:scale(1.08);
+}
+
+#yesBtn{
+  background:#00c853;
+  color:white;
+}
+
+#yesBtn:active{
+  transform:scale(0.95);
+}
+
+#noBtn{
+  background:#d50000;
+  color:white;
+  position:absolute;
+}
+
+.emoji{
+  font-size:100px;
+  margin-bottom:20px;
+  animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+
+  0%{
+    transform:scale(1);
+  }
+
+  50%{
+    transform:scale(1.15);
+  }
+
+  100%{
+    transform:scale(1);
+  }
+
+}
+
+#page2,
+#page3{
+  display:none;
+}
+
+#timer{
+  font-size:30px;
+  margin-top:20px;
+  line-height:1.8;
+  background:rgba(255,255,255,0.15);
+  padding:20px;
+  border-radius:20px;
+  backdrop-filter:blur(5px);
+}
+
+#nextBtn{
+  background:#2962ff;
+  color:white;
+  margin-top:30px;
+}
+
+/* YES EFFECT */
+
+#loveEffect{
+  position:fixed;
+  inset:0;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  background:rgba(0,0,0,0.4);
+  z-index:10;
+  animation:fadeIn 0.5s ease;
+}
+
+.bigHeart{
+  font-size:160px;
+  animation:boom 1s ease infinite alternate;
+}
+
+@keyframes boom{
+
+  from{
+    transform:scale(1);
+  }
+
+  to{
+    transform:scale(1.2);
+  }
+
+}
+
+.loveText{
+  font-size:40px;
+  margin-top:20px;
+  font-weight:bold;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+  button{
+    width:80%;
+    max-width:250px;
+    font-size:18px;
+  }
+
+  #timer{
+    font-size:24px;
+  }
+
+  .bigHeart{
+    font-size:120px;
+  }
+
+  .loveText{
+    font-size:28px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEARTS -->
+<div class="hearts" id="hearts"></div>
+
+<!-- LOVE EFFECT -->
+<div id="loveEffect">
+
+  <div class="bigHeart">❤️</div>
+
+  <div class="loveText">
+    Te Dua Shume ❤️
+  </div>
+
+</div>
+
+<!-- PAGE 1 -->
+<div class="container" id="page1">
+
+  <h1>Do te jesh gjithmone me mua? ❤️</h1>
+
+  <button id="yesBtn">Yes</button>
+  <button id="noBtn">No</button>
+
+</div>
+
+<!-- PAGE 2 -->
+<div class="container" id="page2">
+
+  <div class="emoji">🥰</div>
+
+  <h1>Ti je gjeja me e bukur ne jeten time ❤️</h1>
+
+  <button id="nextBtn">Vazhdo ➜</button>
+
+</div>
+
+<!-- PAGE 3 -->
+<div class="container" id="page3">
+
+  <h1>Koha qe po bejme bashke ❤️</h1>
+
+  <div id="timer"></div>
+
+</div>
+
+<script>
+
+/* FLOATING HEARTS */
+
+const heartsContainer = document.getElementById("hearts");
+
+function createHeart(){
+
+  const heart = document.createElement("div");
+
+  heart.classList.add("heart");
+
+  heart.innerHTML = "❤️";
+
+  heart.style.left = Math.random() * 100 + "vw";
+
+  heart.style.fontSize = (20 + Math.random() * 30) + "px";
+
+  heart.style.animationDuration = (4 + Math.random() * 5) + "s";
+
+  heartsContainer.appendChild(heart);
+
+  setTimeout(()=>{
+    heart.remove();
+  },9000);
+
+}
+
+setInterval(createHeart,300);
+
+
+/* NO BUTTON MOVE */
+
+const noBtn = document.getElementById("noBtn");
+
+function moveButton(){
+
+  const maxX = window.innerWidth - noBtn.offsetWidth;
+  const maxY = window.innerHeight - noBtn.offsetHeight;
+
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+
+  noBtn.style.left = `${x}px`;
+  noBtn.style.top = `${y}px`;
+}
+
+noBtn.addEventListener("mouseover", moveButton);
+
+noBtn.addEventListener("touchstart",(e)=>{
+  e.preventDefault();
+  moveButton();
+});
+
+noBtn.addEventListener("click", moveButton);
+
+
+/* YES BUTTON EFFECT */
+
+document.getElementById("yesBtn").addEventListener("click", ()=>{
+
+  const effect = document.getElementById("loveEffect");
+
+  effect.style.display = "flex";
+
+  setTimeout(()=>{
+
+    effect.style.display = "none";
+
+    document.getElementById("page1").style.display = "none";
+
+    document.getElementById("page2").style.display = "block";
+
+  },2500);
+
+});
+
+
+/* NEXT BUTTON */
+
+document.getElementById("nextBtn").addEventListener("click", ()=>{
+
+  document.getElementById("page2").style.display = "none";
+
+  document.getElementById("page3").style.display = "block";
+
+});
+
+
+/* TIMER */
+
+const startDate = new Date("2025-05-20T19:50:00");
+
+function updateTimer(){
+
+  const now = new Date();
+
+  const diff = now - startDate;
+
+  const seconds = Math.floor(diff/1000)%60;
+  const minutes = Math.floor(diff/(1000*60))%60;
+  const hours = Math.floor(diff/(1000*60*60))%24;
+  const days = Math.floor(diff/(1000*60*60*24));
+
+  document.getElementById("timer").innerHTML = `
+    ${days} dite ❤️ <br>
+    ${hours} ore ❤️ <br>
+    ${minutes} minuta ❤️ <br>
+    ${seconds} sekonda ❤️
+  `;
+}
+
+setInterval(updateTimer,1000);
+
+updateTimer();
+
+</script>
+
+</body>
+</html>
